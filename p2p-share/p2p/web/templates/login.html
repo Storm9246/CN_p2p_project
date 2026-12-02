@@ -1,0 +1,23 @@
+{% extends "base.html" %}
+{% block title %}{{ "Create account" if mode == "register" else "Log in" }}{% endblock %}
+{% block body %}
+<main class="auth">
+  <form class="card auth-card" method="post">
+    <div class="brand"><span class="logo">⇄</span> P2P Share</div>
+    <p class="muted">Peer <strong>{{ node.name }}</strong> · {{ node.ip }}:{{ node.tcp_port }}</p>
+    {% if mode == "register" %}
+      <h1>Create the local account</h1>
+      <p class="muted small">This login protects this peer's web page only. It is stored on this computer.</p>
+    {% else %}
+      <h1>Log in</h1>
+    {% endif %}
+    {% if error %}<div class="alert">{{ error }}</div>{% endif %}
+    <label>Username <input name="username" autocomplete="username" required autofocus></label>
+    <label>Password <input name="password" type="password" autocomplete="{{ 'new-password' if mode == 'register' else 'current-password' }}" required></label>
+    {% if mode == "register" %}
+      <label>Confirm password <input name="confirm" type="password" autocomplete="new-password" required></label>
+    {% endif %}
+    <button class="btn primary wide" type="submit">{{ "Create account" if mode == "register" else "Log in" }}</button>
+  </form>
+</main>
+{% endblock %}

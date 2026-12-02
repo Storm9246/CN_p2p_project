@@ -1,0 +1,95 @@
+{% extends "base.html" %}
+{% block body %}
+<header class="topbar">
+  <div class="brand"><span class="logo">⇄</span> P2P Share</div>
+  <div class="me">
+    <span class="me-name">{{ node.name }}</span>
+    <span class="muted mono">{{ node.ip }}:{{ node.tcp_port }}</span>
+    <span id="tls-badge" class="badge {{ 'good' if node.tls else 'warn' }}">{{ "🔒 TLS on" if node.tls else "TLS off" }}</span>
+    <span class="badge accent" title="Made from the network passphrase. Every peer in your group should show the same code; if one differs, it typed a different passphrase.">Network code {{ node.network_code }}</span>
+    <span id="online-badge" class="badge">0 peers online</span>
+  </div>
+  <form method="post" action="{{ url_for('logout') }}">
+    <span class="muted small">{{ user }}</span>
+    <button class="btn ghost small" type="submit">Log out</button>
+  </form>
+</header>
+
+<main class="grid">
+  <div class="col">
+    <section class="card">
+      <h2>Peers</h2>
+      <div id="peers" class="list"><p class="empty">Looking for peers on the network…</p></div>
+      <form id="add-peer" class="inline-form">
+        <input name="host" placeholder="IP address, e.g. 192.168.1.20" required>
+        <input name="port" placeholder="Port" value="6000" class="port" required>
+        <button class="btn" type="submit">Add peer</button>
+      </form>
+      <p class="hint">Use this if a peer does not appear on its own (for example on Wi-Fi that blocks broadcast).</p>
+    </section>
+
+    <section class="card">
+      <div class="card-head">
+        <h2>My shared files</h2>
+        <button class="btn ghost small" data-open="shared">Open shared folder</button>
+      </div>
+      <form id="upload" class="inline-form">
+        <input type="file" name="file" required>
+        <button class="btn" type="submit">Share</button>
+      </form>
+      <div id="upload-progress" class="hint" hidden></div>
+      <div id="shared" class="list"><p class="empty">You are not sharing anything yet.</p></div>
+      <p class="hint">Files you finish downloading are shared automatically, so others can download them from you too. "Remove" stops sharing and deletes that copy.</p>
+    </section>
+
+    <section class="card">
+      <h2>Sent to other peers</h2>
+      <div id="served"><p class="empty">Nothing sent yet. When another peer downloads from you, the chunks you send show up here.</p></div>
+    </section>
+
+    <section class="card">
+      <h2>Settings</h2>
+      <label class="toggle"><input type="checkbox" id="set-compression" checked> Ask peers to compress chunks (zlib)</label>
+      <p class="hint">Turn this off and download the same file again to compare bytes on the wire.</p>
+      <label class="toggle">Peers used per download
+        <select id="set-workers"><option>1</option><option>2</option><option>3</option><option selected>4</option></select>
+      </label>
+    </section>
+  </div>
+
+  <div class="col">
+    <section class="card">
+      <h2>Search the network</h2>
+      <form id="search" class="inline-form">
+        <input name="q" placeholder="File name (leave empty to list everything)">
+        <button class="btn primary" type="submit">Search</button>
+      </form>
+      <div id="results" class="list"><p class="empty">Search to see files shared by other peers.</p></div>
+    </section>
+
+    <section class="card">
+      <div class="card-head">
+        <h2>Transfers</h2>
+        <button class="btn ghost small" data-open="downloads">Open downloads folder</button>
+      </div>
+      <p class="hint explain">
+        Every file is split into <strong>256 KB chunks</strong>. Each square in the chunk map is one chunk,
+        coloured by the peer that sent it, so you can watch several peers fill in one file at once.
+        Before sending a chunk, the peer <strong>compresses it with zlib</strong>, but only if that makes it smaller.
+        Text compresses well; video, zip and random data don't, so those chunks are sent raw.
+        Each chunk is checked with CRC32 on arrival, and the finished file with SHA-256.
+      </p>
+      <p class="hint mono" id="downloads-dir"></p>
+      <div id="downloads" class="list"><p class="empty">No downloads yet.</p></div>
+    </section>
+
+    <section class="card">
+      <h2>Activity</h2>
+      <ul id="events" class="events"></ul>
+    </section>
+  </div>
+</main>
+
+<div id="toasts"></div>
+<script src="{{ url_for('static', filename='app.js') }}"></script>
+{% endblock %}
